@@ -1,0 +1,12 @@
+data:
+  source: synthetic
+  seed: 7
+backtest:
+  execution_lag_bars: 1
+  equity_cost_bps: 8
+  stat_arb_cost_bps: 10
+  futures_cost_bps: 4
+  borrow_bps: 60
+risk:
+  target_volatility: 0.10
+  max_position: 0.10

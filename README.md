@@ -1,0 +1,49 @@
+# Quant Research Lab
+
+A GitHub-ready portfolio of three realistic, cost-aware quantitative research projects. It is deliberately runnable without paid market data: synthetic prices exercise the full pipeline, while the data boundary is replaceable with point-in-time vendor data.
+
+## Projects
+
+1. **Cost-aware cross-sectional equity factor portfolio** (`equity`): lagged momentum signal, cross-sectional standardization, dollar neutrality, turnover, borrow and transaction costs.
+2. **Residual-return statistical arbitrage** (`stat-arb`): rolling market-factor OLS residuals, mean reversion, neutral portfolio construction and short-borrow costs.
+3. **Dynamic multi-asset trend / volatility targeting** (`trend`): time-series trend, rolling realized risk, lagged volatility scaling and exposure control.
+
+## Quickstart
+
+```bash
+python -m venv .venv && source .venv/bin/activate
+pip install -e ".[dev]"
+pytest
+quant-research equity
+quant-research stat-arb
+quant-research trend
+```
+
+## Architecture
+
+`quantresearch/data.py` handles clean, point-in-time-safe inputs; `signals.py` contains cross-sectional and time-series statistics; `risk.py` contains Ledoit–Wolf shrinkage, PCA and volatility targeting; `portfolio.py` contains constrained optimization and neutral construction; `backtest.py` applies one-bar execution lag and explicit costs; `analytics.py` reports risk-adjusted returns and attribution; `projects.py` composes the three studies.
+
+The tests are executable specifications. The CI workflow runs Ruff and pytest with coverage. `configs/demo.yml` is a starting point for a fuller experiment runner, and the CLI is intentionally small enough to replace with notebooks or scheduled research jobs.
+
+## Skills demonstrated
+
+| Research skill | Evidence |
+|---|---|
+| Time-series / cross-sectional statistics | lagged momentum, rolling OLS, z-scores |
+| Factor models / PCA | market residualization, SVD factor decomposition |
+| Covariance estimation | Ledoit–Wolf shrinkage |
+| Optimization | SciPy SLSQP, box and neutrality constraints |
+| Risk management | gross neutrality, max weights, volatility targeting |
+| Implementation realism | execution lag, turnover, costs, borrow |
+| Research hygiene | no future data in signal-to-return path; synthetic tests |
+| Communication | project framing, attribution, summary metrics, caveats |
+| Engineering | package boundaries, typing, tests, linting, pre-commit, CI |
+
+## Research protocol and caveats
+
+For an interview-grade extension, add a date-based train/validation/test split, walk-forward parameter selection, sensitivity grids, deflated Sharpe / multiple-testing discussion, factor and sector exposures, capacity curves, and performance attribution by signal. Use delisted securities and point-in-time fundamentals to address survivorship and look-ahead bias. For futures, model contract rolls, margin, collateral yield and exchange-specific calendars. Short strategies require borrow availability, recalls, fees and hard-to-borrow constraints. Synthetic results are software validation, not investment evidence.
+
+## Real-data extension
+
+Implement a provider adapter that returns a canonical, point-in-time `DataFrame` of adjusted prices plus metadata (listing dates, delistings, corporate actions, borrow and liquidity). Keep vendor credentials outside the repository, retain raw snapshots, and version the data manifest. The research modules should not change when the adapter changes.
+
