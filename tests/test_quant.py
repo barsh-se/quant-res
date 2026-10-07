@@ -18,7 +18,8 @@ def test_execution_lag_and_costs():
     r = returns(synthetic_prices(3, 10))
     w = r * 0 + 1 / 3
     out = run(r, w, cost_bps=100)
-    assert out.iloc[0].gross == 0 and out.cost.iloc[1] > 0
+    assert out.iloc[0].gross == 0
+    assert out.cost.iloc[0] > 0
 
 
 def test_risk_estimators():

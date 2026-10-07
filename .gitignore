@@ -1,0 +1,10 @@
+.DS_Store
+.venv/
+.pytest_cache/
+*.egg-info/
+__pycache__/
+*.py[cod]
+.ruff_cache/
+htmlcov/
+.coverage
+outputs/
