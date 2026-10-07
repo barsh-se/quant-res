@@ -46,6 +46,11 @@ This creates a `results/` folder with one subfolder per project. Each project sa
 
 The top-level `results/summary.csv` compares the three strategies.
 
+For deeper explanation, see:
+
+- `docs/model_math_and_intuition.md` for the mathematics and intuition behind the models.
+- `docs/results_interpretation.md` for a detailed interpretation of the generated results.
+
 ## Skills demonstrated
 
 | Research skill | Evidence |
@@ -67,3 +72,13 @@ For an interview-grade extension, add a date-based train/validation/test split, 
 ## Real-data extension
 
 Implement a provider adapter that returns a canonical, point-in-time `DataFrame` of adjusted prices plus metadata (listing dates, delistings, corporate actions, borrow and liquidity). `quantresearch/adapters.py` includes a starter CSV adapter for adjusted close prices. Keep vendor credentials outside the repository, retain raw snapshots, and version the data manifest. The research modules should not change when the adapter changes.
+
+For public real historical data, run:
+
+```bash
+python scripts/fetch_fred_data.py --output data/raw/fred_market_data.csv
+```
+
+This downloads macro and market proxy series from FRED. It is useful for trend/macro
+research demonstrations, but it is not a substitute for point-in-time institutional
+equity data with delistings, corporate actions, liquidity, and borrow availability.
