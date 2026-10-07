@@ -48,7 +48,7 @@ The top-level `results/summary.csv` compares the three strategies.
 
 For deeper explanation, see:
 
-- `docs/model_math_and_intuition.md` for the mathematics and intuition behind the models.
+- `docs/model_math.md` for the mathematics and intuition behind the models.
 - `docs/results_interpretation.md` for a detailed interpretation of the generated results.
 
 ## Skills demonstrated
@@ -69,9 +69,19 @@ For deeper explanation, see:
 
 For an interview-grade extension, add a date-based train/validation/test split, walk-forward parameter selection, sensitivity grids, deflated Sharpe / multiple-testing discussion, factor and sector exposures, capacity curves, and performance attribution by signal. Use delisted securities and point-in-time fundamentals to address survivorship and look-ahead bias. For futures, model contract rolls, margin, collateral yield and exchange-specific calendars. Short strategies require borrow availability, recalls, fees and hard-to-borrow constraints. Synthetic results are software validation, not investment evidence.
 
+## Data policy
+
+This repository uses three data tiers:
+
+1. **Synthetic data for tests and demos.** This remains the default because it is deterministic, free, fast, and does not require network access.
+2. **FRED data for public macro and market proxy series.** FRED is used where official public historical series are available, especially for macro/trend demonstrations.
+3. **Vendor adapter interface for institutional data.** `quantresearch/adapters.py` defines a `MarketDataProvider` interface and `MarketDataBundle` container for future point-in-time vendor feeds.
+
+The project intentionally does not use Yahoo Finance or `yfinance`. Equity factor and statistical-arbitrage research should eventually use a proper point-in-time vendor dataset with delistings, corporate actions, liquidity, sector classifications, and borrow data.
+
 ## Real-data extension
 
-Implement a provider adapter that returns a canonical, point-in-time `DataFrame` of adjusted prices plus metadata (listing dates, delistings, corporate actions, borrow and liquidity). `quantresearch/adapters.py` includes a starter CSV adapter for adjusted close prices. Keep vendor credentials outside the repository, retain raw snapshots, and version the data manifest. The research modules should not change when the adapter changes.
+Implement a provider adapter that returns a canonical, point-in-time `MarketDataBundle` with adjusted prices plus metadata such as listing dates, delistings, corporate actions, borrow, and liquidity. Keep vendor credentials outside the repository, retain raw snapshots, and version the data manifest. The research modules should not change when the adapter changes.
 
 For public real historical data, run:
 

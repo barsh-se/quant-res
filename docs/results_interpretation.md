@@ -288,3 +288,7 @@ The correct conclusion is:
 
 "The project is a software and research-process demonstration. The next stage is to
 replace synthetic data with point-in-time market data and repeat the same diagnostics."
+
+The data plan is deliberately narrow: synthetic data for deterministic tests, FRED for
+official public macro data where available, and a vendor adapter for institutional data.
+Yahoo Finance and `yfinance` are intentionally excluded from the project direction.

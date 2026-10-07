@@ -2,10 +2,15 @@
 
 This folder contains optional real historical data extracts.
 
-The repository still keeps synthetic data as the default because it is deterministic,
-free, fast, and suitable for tests. Real market data is useful for research examples,
-but it introduces vendor licensing, data revision, survivorship, corporate-action, and
-point-in-time issues.
+The repository follows a strict data policy:
+
+1. Synthetic data remains the default for tests and demos because it is deterministic,
+   free, fast, and suitable for continuous integration.
+2. FRED is used for official public macro and market proxy series where available.
+3. Institutional equity/stat-arb research should use the vendor adapter interface in
+   `quantresearch/adapters.py`.
+
+The project intentionally does not use Yahoo Finance or `yfinance`.
 
 ## FRED market data
 

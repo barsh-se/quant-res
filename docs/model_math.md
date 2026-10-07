@@ -401,5 +401,16 @@ Important missing real-world items:
 - exchange calendars,
 - multiple-testing controls.
 
+The intended data hierarchy is:
+
+1. synthetic data for deterministic tests and software validation;
+2. FRED data for official public macro and market proxy series;
+3. a vendor adapter for point-in-time institutional equity, futures, liquidity, and
+   borrow data.
+
+The project intentionally does not use Yahoo Finance or `yfinance`, because those
+sources do not solve the institutional point-in-time data issues this project is
+designed to highlight.
+
 These are exactly the issues that separate a polished interview project from a
 production trading system.

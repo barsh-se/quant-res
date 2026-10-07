@@ -7,7 +7,6 @@ from urllib.request import urlopen
 
 import pandas as pd
 
-
 FRED_SERIES = {
     "SP500": "S&P 500 index level",
     "DGS10": "10-year Treasury constant maturity rate",
@@ -46,7 +45,9 @@ def main() -> None:
 
     metadata = output.with_suffix(".metadata.md")
     lines = ["# FRED Data Extract", "", "Downloaded series:", ""]
-    lines.extend(f"- `{series_id}`: {description}" for series_id, description in FRED_SERIES.items())
+    lines.extend(
+        f"- `{series_id}`: {description}" for series_id, description in FRED_SERIES.items()
+    )
     lines.extend(
         [
             "",
