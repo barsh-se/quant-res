@@ -14,9 +14,10 @@ dev = ["pytest>=7.4", "pytest-cov>=4.1", "ruff>=0.6", "pre-commit>=3.7"]
 
 [project.scripts]
 quant-research = "quantresearch.cli:main"
+quant-research-run = "research.run_research:main"
 
 [tool.setuptools.packages.find]
-include = ["quantresearch*"]
+include = ["quantresearch*", "research*"]
 
 [tool.ruff]
 line-length = 100
@@ -26,4 +27,3 @@ lint.select = ["E", "F", "I", "UP"]
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 addopts = "-q"
-

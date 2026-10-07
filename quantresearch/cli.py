@@ -22,7 +22,11 @@ def main() -> None:
     p.add_argument("project", choices=["equity", "stat-arb", "trend"])
     p.add_argument("--assets", type=int, default=40)
     p.add_argument("--days", type=int, default=756)
-    p.add_argument("--config", type=str, help="Optional YAML config with data, cost, and risk settings.")
+    p.add_argument(
+        "--config",
+        type=str,
+        help="Optional YAML config with data, cost, and risk settings.",
+    )
     args = p.parse_args()
 
     cfg = load_config(args.config)

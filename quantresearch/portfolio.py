@@ -17,8 +17,16 @@ def optimize_weights(signal: pd.Series, cov: pd.DataFrame, risk_aversion: float 
     c = cov.reindex(index=names, columns=names).fillna(0).to_numpy()
     s = signal.fillna(0).to_numpy()
     n = len(names)
-    fun = lambda w: -s @ w + risk_aversion * w @ c @ w
-    res = minimize(fun, np.zeros(n), method="SLSQP", bounds=[(-max_weight, max_weight)] * n,
-                   constraints={"type": "eq", "fun": lambda w: w.sum()})
+
+    def objective(w: np.ndarray) -> float:
+        return -s @ w + risk_aversion * w @ c @ w
+
+    res = minimize(
+        objective,
+        np.zeros(n),
+        method="SLSQP",
+        bounds=[(-max_weight, max_weight)] * n,
+        constraints={"type": "eq", "fun": lambda w: w.sum()},
+    )
     w = res.x if res.success else np.zeros(n)
     return pd.Series(w / max(np.abs(w).sum(), 1e-12), index=names)

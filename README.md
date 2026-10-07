@@ -17,6 +17,7 @@ pytest
 quant-research equity
 quant-research stat-arb
 quant-research trend
+python research/run_research.py --output results
 ```
 
 ## Architecture
@@ -24,6 +25,26 @@ quant-research trend
 `quantresearch/data.py` handles clean, point-in-time-safe inputs; `signals.py` contains cross-sectional and time-series statistics; `risk.py` contains Ledoit–Wolf shrinkage, PCA and volatility targeting; `portfolio.py` contains constrained optimization and neutral construction; `backtest.py` applies one-bar execution lag and explicit costs; `analytics.py` reports risk-adjusted returns and attribution; `projects.py` composes the three studies.
 
 The tests are executable specifications. The CI workflow runs Ruff and pytest with coverage. `configs/demo.yml` is a starting point for a fuller experiment runner, and the CLI is intentionally small enough to replace with notebooks or scheduled research jobs.
+
+## Research outputs
+
+Run the full research pack with:
+
+```bash
+python research/run_research.py --output results
+```
+
+This creates a `results/` folder with one subfolder per project. Each project saves:
+
+- `backtest.csv`: daily gross return, turnover, costs, borrow and net return.
+- `attribution.csv`: aggregate gross, cost, borrow, net and turnover totals.
+- `walk_forward.csv`: train / validation / test period metrics.
+- `cost_sensitivity.csv`: performance under higher and lower cost assumptions.
+- `exposure_diagnostics.csv`: turnover and implementation diagnostics.
+- `capacity_curve.csv`: simple capital-scaling cost stress.
+- `*_report.md`: short written research report.
+
+The top-level `results/summary.csv` compares the three strategies.
 
 ## Skills demonstrated
 
@@ -45,5 +66,4 @@ For an interview-grade extension, add a date-based train/validation/test split, 
 
 ## Real-data extension
 
-Implement a provider adapter that returns a canonical, point-in-time `DataFrame` of adjusted prices plus metadata (listing dates, delistings, corporate actions, borrow and liquidity). Keep vendor credentials outside the repository, retain raw snapshots, and version the data manifest. The research modules should not change when the adapter changes.
-
+Implement a provider adapter that returns a canonical, point-in-time `DataFrame` of adjusted prices plus metadata (listing dates, delistings, corporate actions, borrow and liquidity). `quantresearch/adapters.py` includes a starter CSV adapter for adjusted close prices. Keep vendor credentials outside the repository, retain raw snapshots, and version the data manifest. The research modules should not change when the adapter changes.

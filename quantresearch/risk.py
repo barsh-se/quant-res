@@ -19,7 +19,11 @@ def pca_risk(returns: pd.DataFrame, n_components: int = 3) -> tuple[pd.DataFrame
     return pd.DataFrame(u[:, :k] * s[:k], index=x.index), pd.DataFrame(vt[:k], columns=x.columns)
 
 
-def volatility_scale(weights: pd.DataFrame, returns: pd.DataFrame, target: float = 0.10) -> pd.DataFrame:
+def volatility_scale(
+    weights: pd.DataFrame,
+    returns: pd.DataFrame,
+    target: float = 0.10,
+) -> pd.DataFrame:
     vol = returns.rolling(63).std().mean(axis=1) * np.sqrt(252)
     scale = (target / vol.replace(0, np.nan)).clip(0, 2).shift(1).fillna(0)
     return weights.mul(scale, axis=0)

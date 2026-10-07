@@ -2,8 +2,9 @@ import numpy as np
 
 from quantresearch.analytics import summary
 from quantresearch.backtest import run
-from quantresearch.data import synthetic_prices, returns
+from quantresearch.data import returns, synthetic_prices
 from quantresearch.projects import equity_factor, statistical_arbitrage, trend_volatility
+from quantresearch.research import cost_sensitivity, save_research_results, walk_forward_summary
 from quantresearch.risk import pca_risk, shrinkage_cov
 
 
@@ -31,3 +32,15 @@ def test_risk_estimators():
 
 def test_summary_keys():
     assert {"sharpe", "max_drawdown"} <= summary(returns(synthetic_prices(1, 20)).iloc[:, 0]).keys()
+
+
+def test_research_outputs(tmp_path):
+    prices = synthetic_prices(6, 120)
+    result = equity_factor(prices)
+    assert walk_forward_summary(result["net"]).shape[0] == 3
+    assert cost_sensitivity("equity", prices, 8).shape[0] == 4
+
+    summary_table = save_research_results(tmp_path)
+    assert {"equity", "stat-arb", "trend"} <= set(summary_table.index)
+    assert (tmp_path / "equity" / "walk_forward.csv").exists()
+    assert (tmp_path / "summary.csv").exists()

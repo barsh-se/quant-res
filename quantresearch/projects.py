@@ -4,9 +4,9 @@ import pandas as pd
 
 from .backtest import run
 from .data import returns
+from .portfolio import dollar_neutral
 from .risk import volatility_scale
 from .signals import momentum, residual_returns
-from .portfolio import dollar_neutral
 
 
 def equity_factor(
