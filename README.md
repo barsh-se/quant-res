@@ -20,6 +20,56 @@ quant-research trend
 python research/run_research.py --output results
 ```
 
+## Run sequence for new users
+
+Use this sequence from the project root:
+
+```bash
+cd /path/to/quant-res
+python -m venv .venv
+source .venv/bin/activate
+pip install -e ".[dev]"
+pytest
+```
+
+Then run the optional official public-data extract:
+
+```bash
+python scripts/fetch_fred_data.py --output data/raw/fred_market_data.csv
+```
+
+Run each strategy individually:
+
+```bash
+python -m quantresearch.cli equity --config configs/demo.yml
+python -m quantresearch.cli stat-arb --config configs/demo.yml
+python -m quantresearch.cli trend --config configs/demo.yml
+```
+
+Generate the full research output pack:
+
+```bash
+python research/run_research.py --output results
+```
+
+Run quality checks before committing:
+
+```bash
+ruff check .
+pytest
+```
+
+The conceptual execution order is:
+
+```text
+data.py -> signals.py -> risk.py / portfolio.py -> backtest.py
+-> analytics.py -> projects.py -> research.py -> CLI or research runner
+```
+
+Most files inside `quantresearch/` are imported by the command-line entry points. New
+users usually run `scripts/fetch_fred_data.py`, `python -m quantresearch.cli ...`,
+`research/run_research.py`, and `pytest`; they do not run every module manually.
+
 ## Architecture
 
 `quantresearch/data.py` handles clean, point-in-time-safe inputs; `signals.py` contains cross-sectional and time-series statistics; `risk.py` contains Ledoit–Wolf shrinkage, PCA and volatility targeting; `portfolio.py` contains constrained optimization and neutral construction; `backtest.py` applies one-bar execution lag and explicit costs; `analytics.py` reports risk-adjusted returns and attribution; `projects.py` composes the three studies.
