@@ -1,0 +1,3 @@
+signal_component,attribution_question
+momentum,Attribute PnL to lagged cross-sectional momentum ranks.
+cost,Separate alpha decay from turnover and borrow drag.

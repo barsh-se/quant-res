@@ -1,0 +1,2 @@
+project,tested_variants,best_observed_sharpe,interpretation
+stat-arb,3,-4.068975676305626,Treat as an optimistic selected Sharpe; apply deflated Sharpe or other multiple-testing controls before making investment claims.

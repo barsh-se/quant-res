@@ -1,0 +1,3 @@
+signal_component,attribution_question
+market_residual,Attribute PnL to residual mean-reversion signal.
+cost,Identify whether turnover overwhelms gross residual alpha.

@@ -90,11 +90,17 @@ This creates a `results/` folder with one subfolder per project. Each project sa
 - `attribution.csv`: aggregate gross, cost, borrow, net and turnover totals.
 - `walk_forward.csv`: train / validation / test period metrics.
 - `cost_sensitivity.csv`: performance under higher and lower cost assumptions.
+- `parameter_sensitivity.csv`: performance across a small strategy-parameter grid.
+- `multiple_testing_note.csv`: selected-Sharpe and multiple-testing caution.
+- `factor_exposure_template.csv`: market, sector and style exposure checks to run with real data.
+- `signal_attribution_template.csv`: signal-level attribution questions for each strategy.
 - `exposure_diagnostics.csv`: turnover and implementation diagnostics.
 - `capacity_curve.csv`: simple capital-scaling cost stress.
 - `*_report.md`: short written research report.
 
-The top-level `results/summary.csv` compares the three strategies.
+The top-level `results/summary.csv` compares the three strategies, and
+`results/interview_readiness_checklist.md` separates what is implemented from what
+requires institutional vendor, futures, liquidity and borrow datasets.
 
 For deeper explanation, see:
 
@@ -111,7 +117,8 @@ For deeper explanation, see:
 | Optimization | SciPy SLSQP, box and neutrality constraints |
 | Risk management | gross neutrality, max weights, volatility targeting |
 | Implementation realism | execution lag, turnover, costs, borrow |
-| Research hygiene | no future data in signal-to-return path; synthetic tests |
+| Research hygiene | no future data in signal-to-return path; synthetic tests, train/validation/test splits |
+| Robustness checks | parameter grids, cost sensitivity, capacity curves, multiple-testing notes |
 | Communication | project framing, attribution, summary metrics, caveats |
 | Engineering | package boundaries, typing, tests, linting, pre-commit, CI |
 

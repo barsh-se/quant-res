@@ -25,5 +25,9 @@ without paid market data.
 
 - Replace synthetic prices with point-in-time adjusted market data.
 - Include delisted assets to reduce survivorship bias.
+- Add point-in-time fundamentals and sector classifications.
+- Add factor exposure reports for market, sector, size, value and momentum.
+- Add signal-level performance attribution once component signals are stored.
 - Add liquidity, borrow availability, and hard-to-borrow constraints.
-- For futures or macro assets, model rolls, collateral return, margin, and exchange calendars.
+- For futures or macro assets, model rolls, margin, collateral yield and exchange calendars.
+- Apply deflated Sharpe or other multiple-testing controls before making investment claims.

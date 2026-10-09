@@ -58,6 +58,88 @@ def cost_sensitivity(name: str, prices: pd.DataFrame, base_cost_bps: float) -> p
     return pd.DataFrame(rows).set_index("cost_bps")
 
 
+def parameter_sensitivity(name: str, prices: pd.DataFrame) -> pd.DataFrame:
+    """Run a small parameter grid to show how fragile each demo strategy is."""
+    rows = []
+    if name == "equity":
+        grid = [
+            ("lookback_days", lookback, equity_factor(prices, cost_bps=8, lookback=lookback))
+            for lookback in [63, 126, 252]
+        ]
+    elif name == "stat-arb":
+        grid = [
+            (
+                "residual_window_days",
+                window,
+                statistical_arbitrage(prices, cost_bps=10, residual_window=window),
+            )
+            for window in [63, 126, 252]
+        ]
+    else:
+        grid = [
+            ("target_volatility", target, trend_volatility(prices, target_volatility=target))
+            for target in [0.05, 0.10, 0.15]
+        ]
+
+    for parameter, value, result in grid:
+        stats = summary(result["net"])
+        stats["parameter"] = parameter
+        stats["value"] = value
+        rows.append(stats)
+    return pd.DataFrame(rows).set_index(["parameter", "value"])
+
+
+def multiple_testing_note(name: str, sensitivity: pd.DataFrame) -> pd.DataFrame:
+    """Summarize why Sharpe ratios need multiple-testing discipline."""
+    best_sharpe = float(sensitivity["sharpe"].max())
+    trials = int(len(sensitivity))
+    return pd.DataFrame(
+        {
+            "project": [name],
+            "tested_variants": [trials],
+            "best_observed_sharpe": [best_sharpe],
+            "interpretation": [
+                "Treat as an optimistic selected Sharpe; apply deflated Sharpe or "
+                "other multiple-testing controls before making investment claims."
+            ],
+        }
+    )
+
+
+def factor_exposure_template(name: str) -> pd.DataFrame:
+    """Document factor and sector exposures required for real-data extensions."""
+    rows = [
+        ("market_beta", "Regress strategy returns on broad market returns."),
+        ("size", "Estimate exposure to small-minus-large or market-cap buckets."),
+        ("value", "Estimate exposure to value/growth factor returns."),
+        ("momentum", "Estimate exposure to standard momentum factor returns."),
+        ("sector", "Aggregate weights by point-in-time sector classification."),
+    ]
+    return pd.DataFrame(rows, columns=["exposure", "required_real_data_check"]).assign(
+        project=name
+    )
+
+
+def signal_attribution_template(name: str) -> pd.DataFrame:
+    """Document signal-level attribution required once component signals are stored."""
+    if name == "equity":
+        rows = [
+            ("momentum", "Attribute PnL to lagged cross-sectional momentum ranks."),
+            ("cost", "Separate alpha decay from turnover and borrow drag."),
+        ]
+    elif name == "stat-arb":
+        rows = [
+            ("market_residual", "Attribute PnL to residual mean-reversion signal."),
+            ("cost", "Identify whether turnover overwhelms gross residual alpha."),
+        ]
+    else:
+        rows = [
+            ("trend", "Attribute PnL to positive and negative time-series trend bets."),
+            ("vol_target", "Separate directional return from volatility scaling effect."),
+        ]
+    return pd.DataFrame(rows, columns=["signal_component", "attribution_question"])
+
+
 def exposure_diagnostics(result: pd.DataFrame) -> pd.DataFrame:
     """Report simple implementation diagnostics from the backtest output."""
     return pd.DataFrame(
@@ -116,10 +198,56 @@ without paid market data.
 
 - Replace synthetic prices with point-in-time adjusted market data.
 - Include delisted assets to reduce survivorship bias.
+- Add point-in-time fundamentals and sector classifications.
+- Add factor exposure reports for market, sector, size, value and momentum.
+- Add signal-level performance attribution once component signals are stored.
 - Add liquidity, borrow availability, and hard-to-borrow constraints.
-- For futures or macro assets, model rolls, collateral return, margin, and exchange calendars.
+- For futures or macro assets, model rolls, margin, collateral yield and exchange calendars.
+- Apply deflated Sharpe or other multiple-testing controls before making investment claims.
 """
     (out_dir / f"{name}_report.md").write_text(report, encoding="utf-8")
+
+
+def write_interview_readiness_checklist(out_dir: Path) -> None:
+    checklist = """# Interview-Grade Extension Checklist
+
+## Implemented in this repository
+
+- Date-based train / validation / test walk-forward summaries.
+- Cost sensitivity grids.
+- Parameter sensitivity grids.
+- Capacity curves.
+- Aggregate performance attribution for gross return, costs, borrow and net return.
+- Multiple-testing / deflated-Sharpe discussion notes.
+- Factor and sector exposure templates.
+- Signal attribution templates.
+- FRED macro data extract for official public macro/market proxy series.
+- Vendor adapter interface for future point-in-time data.
+
+## Requires institutional vendor data
+
+- Delisted securities and historical universe membership.
+- Point-in-time fundamentals.
+- Corporate actions and total-return adjustments.
+- Point-in-time sector and industry classifications.
+- Realistic liquidity, bid-ask spread and market-impact estimates.
+- Borrow availability, recalls, hard-to-borrow fees and short-sale constraints.
+
+## Requires futures-specific data
+
+- Contract specifications.
+- Roll schedules and roll yield.
+- Margin requirements.
+- Collateral yield.
+- Exchange-specific calendars and holidays.
+
+## Interview framing
+
+Synthetic results are software validation, not investment evidence. The repository is
+designed so the same research pipeline can be rerun with point-in-time vendor data when
+that data becomes available.
+"""
+    (out_dir / "interview_readiness_checklist.md").write_text(checklist, encoding="utf-8")
 
 
 def save_research_results(out_dir: str | Path = "results") -> pd.DataFrame:
@@ -141,6 +269,17 @@ def save_research_results(out_dir: str | Path = "results") -> pd.DataFrame:
         cost_sensitivity(name, prices, base_costs[name]).to_csv(
             project_dir / "cost_sensitivity.csv"
         )
+        sensitivity = parameter_sensitivity(name, prices)
+        sensitivity.to_csv(project_dir / "parameter_sensitivity.csv")
+        multiple_testing_note(name, sensitivity).to_csv(
+            project_dir / "multiple_testing_note.csv", index=False
+        )
+        factor_exposure_template(name).to_csv(
+            project_dir / "factor_exposure_template.csv", index=False
+        )
+        signal_attribution_template(name).to_csv(
+            project_dir / "signal_attribution_template.csv", index=False
+        )
         exposure_diagnostics(result).to_csv(project_dir / "exposure_diagnostics.csv", index=False)
         capacity_curve(result).to_csv(project_dir / "capacity_curve.csv")
         write_project_report(name, result, project_dir)
@@ -150,4 +289,5 @@ def save_research_results(out_dir: str | Path = "results") -> pd.DataFrame:
 
     summary_table = pd.DataFrame(summary_rows).set_index("project")
     summary_table.to_csv(out_path / "summary.csv")
+    write_interview_readiness_checklist(out_path)
     return summary_table
