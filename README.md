@@ -124,7 +124,31 @@ For deeper explanation, see:
 
 ## Research protocol and caveats
 
-For an interview-grade extension, add a date-based train/validation/test split, walk-forward parameter selection, sensitivity grids, deflated Sharpe / multiple-testing discussion, factor and sector exposures, capacity curves, and performance attribution by signal. Use delisted securities and point-in-time fundamentals to address survivorship and look-ahead bias. For futures, model contract rolls, margin, collateral yield and exchange-specific calendars. Short strategies require borrow availability, recalls, fees and hard-to-borrow constraints. Synthetic results are software validation, not investment evidence.
+The repository now includes an interview-grade research layer on top of the base
+backtests:
+
+- date-based train / validation / test walk-forward summaries;
+- parameter sensitivity grids;
+- transaction-cost sensitivity grids;
+- selected-Sharpe and multiple-testing caution notes;
+- factor and sector exposure templates;
+- signal attribution templates;
+- capacity curves;
+- performance attribution for gross return, costs, borrow and net return.
+
+The remaining items require institutional or asset-class-specific data that is not
+available from the synthetic test set or public FRED extract:
+
+- delisted securities and historical universe membership;
+- point-in-time fundamentals and sector classifications;
+- corporate actions and total-return adjustments;
+- borrow availability, recalls, hard-to-borrow fees and short-sale constraints;
+- futures contract rolls, margin, collateral yield and exchange-specific calendars;
+- realistic bid-ask spread, liquidity and market-impact estimates.
+
+Synthetic results are software validation, not investment evidence. The purpose of the
+current implementation is to demonstrate the research process and make the data boundary
+clear enough to replace synthetic inputs with point-in-time vendor data later.
 
 ## Data policy
 
