@@ -1,6 +1,6 @@
 # Quant Research Lab
 
-A GitHub-ready portfolio of three realistic, cost-aware quantitative research projects. It is deliberately runnable without paid market data: synthetic prices exercise the full pipeline, while the data boundary is replaceable with point-in-time vendor data.
+A portfolio of three realistic, cost-aware quantitative research projects. It is deliberately runnable without paid market data: synthetic prices exercise the full pipeline, while the data boundary is replaceable with point-in-time vendor data.
 
 ## Projects
 
@@ -124,7 +124,7 @@ For deeper explanation, see:
 
 ## Research protocol and caveats
 
-The repository now includes an interview-grade research layer on top of the base
+The repository includes a research layer on top of the base
 backtests:
 
 - date-based train / validation / test walk-forward summaries;
@@ -146,8 +146,7 @@ available from the synthetic test set or public FRED extract:
 - futures contract rolls, margin, collateral yield and exchange-specific calendars;
 - realistic bid-ask spread, liquidity and market-impact estimates.
 
-Synthetic results are software validation, not investment evidence. The purpose of the
-current implementation is to demonstrate the research process and make the data boundary
+The current implementation demonstrates the research process and makes the data boundary
 clear enough to replace synthetic inputs with point-in-time vendor data later.
 
 ## Data policy
@@ -158,7 +157,7 @@ This repository uses three data tiers:
 2. **FRED data for public macro and market proxy series.** FRED is used where official public historical series are available, especially for macro/trend demonstrations.
 3. **Vendor adapter interface for institutional data.** `quantresearch/adapters.py` defines a `MarketDataProvider` interface and `MarketDataBundle` container for future point-in-time vendor feeds.
 
-The project intentionally does not use Yahoo Finance or `yfinance`. Equity factor and statistical-arbitrage research should eventually use a proper point-in-time vendor dataset with delistings, corporate actions, liquidity, sector classifications, and borrow data.
+The project intentionally does not use Yahoo Finance or `yfinance`. Ideally, Equity factor and statistical-arbitrage research will eventually use a proper point-in-time vendor dataset with delistings, corporate actions, liquidity, sector classifications, and borrow data.
 
 ## Real-data extension
 
