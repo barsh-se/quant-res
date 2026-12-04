@@ -56,11 +56,6 @@ def chronological_summary(pnl: pd.Series) -> pd.DataFrame:
     return pd.DataFrame(rows).set_index("period")
 
 
-def walk_forward_summary(pnl: pd.Series) -> pd.DataFrame:
-    """Backward-compatible name for the chronological descriptive split."""
-    return chronological_summary(pnl)
-
-
 def _parameter_grid(name: str) -> list[tuple[str, float, dict[str, float]]]:
     if name == "equity":
         return [
@@ -165,18 +160,6 @@ def multiple_testing_diagnostics(
                 ),
             }
         ]
-    )
-
-
-def multiple_testing_note(name: str, sensitivity: pd.DataFrame) -> pd.DataFrame:
-    """Retain the old public function with a concise selection warning."""
-    return pd.DataFrame(
-        {
-            "project": [name],
-            "tested_variants": [len(sensitivity)],
-            "best_observed_sharpe": [float(sensitivity["sharpe"].max())],
-            "interpretation": ["Selected results require a locked out-of-sample check."],
-        }
     )
 
 

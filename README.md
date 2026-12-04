@@ -100,6 +100,9 @@ python scripts/fetch_fred_data.py --output data/raw/fred_market_data.csv
 Each synthetic strategy folder contains:
 
 - `backtest.csv`: gross return, turnover, explicit costs, borrow and net return;
+- `attribution.csv`: cumulative gross return, implementation costs, borrow charges and
+  net return;
+- `exposure_diagnostics.csv`: turnover and implementation-cost diagnostics;
 - `chronological_summary.csv`: descriptive early, middle and late period metrics;
 - `walk_forward.csv`: selected parameter and test metrics for every historical fold;
 - `walk_forward_returns.csv`: concatenated untouched test-period returns;

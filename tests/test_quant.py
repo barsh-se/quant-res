@@ -7,12 +7,12 @@ from quantresearch.data import load_fred_proxy_prices, returns, synthetic_prices
 from quantresearch.portfolio import optimize_weights
 from quantresearch.projects import equity_factor, statistical_arbitrage, trend_volatility
 from quantresearch.research import (
+    chronological_summary,
     cost_sensitivity,
-    multiple_testing_note,
+    multiple_testing_diagnostics,
     nested_walk_forward,
     parameter_sensitivity,
     save_research_results,
-    walk_forward_summary,
 )
 from quantresearch.risk import pca_risk, shrinkage_cov
 from quantresearch.signals import momentum
@@ -75,11 +75,12 @@ def test_summary_keys():
 def test_research_outputs(tmp_path):
     prices = synthetic_prices(8, 260)
     result = equity_factor(prices)
-    assert walk_forward_summary(result["net"]).shape[0] == 3
+    assert chronological_summary(result["net"]).shape[0] == 3
     assert cost_sensitivity("equity", prices, 8).shape[0] == 4
     sensitivity = parameter_sensitivity("trend", prices)
     assert sensitivity.shape[0] == 3
-    assert multiple_testing_note("trend", sensitivity).tested_variants.iloc[0] == 3
+    diagnostics = multiple_testing_diagnostics("trend", result["net"], len(sensitivity))
+    assert diagnostics.tested_variants.iloc[0] == 3
 
     research_prices = synthetic_prices(10, 378)
     folds, out_of_sample = nested_walk_forward("trend", research_prices)
