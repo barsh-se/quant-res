@@ -1,6 +1,0 @@
-exposure,required_real_data_check,project
-market_beta,Regress strategy returns on broad market returns.,trend
-size,Estimate exposure to small-minus-large or market-cap buckets.,trend
-value,Estimate exposure to value/growth factor returns.,trend
-momentum,Estimate exposure to standard momentum factor returns.,trend
-sector,Aggregate weights by point-in-time sector classification.,trend

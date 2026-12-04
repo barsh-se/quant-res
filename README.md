@@ -1,44 +1,53 @@
 # Quant Research Lab
 
-A portfolio of three realistic, cost-aware quantitative research projects. It is deliberately runnable without paid market data: synthetic prices exercise the full pipeline, while the data boundary is replaceable with point-in-time vendor data.
+I built this repository to study how a trading idea changes once portfolio construction,
+risk, costs and historical evaluation enter the picture. The code follows three small
+research questions rather than treating a backtest as a single performance number.
 
-## Projects
+1. **Multi-signal equity:** combine medium-term momentum, short-term reversal and low
+   volatility, then size positions with shrinkage covariance and constrained optimization.
+2. **Residual mean reversion:** remove an estimated market component and test whether
+   recent residual returns reverse strongly enough to cover turnover and borrow costs.
+3. **Multi-horizon trend:** combine several trend horizons and scale the portfolio from
+   lagged realized volatility.
 
-1. **Cost-aware cross-sectional equity factor portfolio** (`equity`): lagged momentum signal, cross-sectional standardization, dollar neutrality, turnover, borrow and transaction costs.
-2. **Residual-return statistical arbitrage** (`stat-arb`): rolling market-factor OLS residuals, mean reversion, neutral portfolio construction and short-borrow costs.
-3. **Dynamic multi-asset trend / volatility targeting** (`trend`): time-series trend, rolling realized risk, lagged volatility scaling and exposure control.
+The synthetic dataset keeps tests deterministic. It does not provide investment evidence.
+The repository also runs the trend process on committed FRED macro proxies so the public
+data path remains executable. Those proxies use transparent duration approximations and
+do not replace futures total-return data.
 
-## Quickstart
+## Research sequence
 
-```bash
-python -m venv .venv && source .venv/bin/activate
-pip install -e ".[dev]"
-pytest
-quant-research equity
-quant-research stat-arb
-quant-research trend
-python research/run_research.py --output results
+```text
+prices and metadata
+    -> cleaning and return construction
+    -> lagged signal components
+    -> trailing covariance and risk estimates
+    -> constrained or normalized portfolio weights
+    -> execution lag, turnover, costs and borrow
+    -> nested historical selection and untouched test blocks
+    -> attribution, factor exposure and statistical diagnostics
 ```
 
-## Run sequence for new users
+The ordering matters. Every signal uses information available by the weight-formation
+date, and the backtest shifts positions before applying returns. The nested evaluation
+selects parameters on validation periods and reports the following test periods separately.
 
-Use this sequence from the project root:
+## Setup
+
+From the repository root:
 
 ```bash
-cd /path/to/quant-res
-python -m venv .venv
+cd /Users/bs/Desktop/quant-res
+python3 -m venv .venv
 source .venv/bin/activate
+python -m pip install --upgrade pip
 pip install -e ".[dev]"
 pytest
+ruff check .
 ```
 
-Then run the optional official public-data extract:
-
-```bash
-python scripts/fetch_fred_data.py --output data/raw/fred_market_data.csv
-```
-
-Run each strategy individually:
+Run the three deterministic studies:
 
 ```bash
 python -m quantresearch.cli equity --config configs/demo.yml
@@ -46,129 +55,89 @@ python -m quantresearch.cli stat-arb --config configs/demo.yml
 python -m quantresearch.cli trend --config configs/demo.yml
 ```
 
-Generate the full research output pack:
+Run the trend model on the committed FRED extract:
 
 ```bash
-python research/run_research.py --output results
+python -m quantresearch.cli trend \
+  --config configs/demo.yml \
+  --source fred \
+  --data-path data/raw/fred_market_data.csv
 ```
 
-Run quality checks before committing:
+Regenerate every table, report and chart:
 
 ```bash
-ruff check .
-pytest
+python -m research.run_research --output results
 ```
 
-The conceptual execution order is:
-
-```text
-data.py -> signals.py -> risk.py / portfolio.py -> backtest.py
--> analytics.py -> projects.py -> research.py -> CLI or research runner
-```
-
-Most files inside `quantresearch/` are imported by the command-line entry points. New
-users usually run `scripts/fetch_fred_data.py`, `python -m quantresearch.cli ...`,
-`research/run_research.py`, and `pytest`; they do not run every module manually.
-
-## Architecture
-
-`quantresearch/data.py` handles clean, point-in-time-safe inputs; `signals.py` contains cross-sectional and time-series statistics; `risk.py` contains Ledoit–Wolf shrinkage, PCA and volatility targeting; `portfolio.py` contains constrained optimization and neutral construction; `backtest.py` applies one-bar execution lag and explicit costs; `analytics.py` reports risk-adjusted returns and attribution; `projects.py` composes the three studies.
-
-The tests are executable specifications. The CI workflow runs Ruff and pytest with coverage. `configs/demo.yml` is a starting point for a fuller experiment runner, and the CLI is intentionally small enough to replace with notebooks or scheduled research jobs.
-
-## Research outputs
-
-Run the full research pack with:
-
-```bash
-python research/run_research.py --output results
-```
-
-This creates a `results/` folder with one subfolder per project. Each project saves:
-
-- `backtest.csv`: daily gross return, turnover, costs, borrow and net return.
-- `attribution.csv`: aggregate gross, cost, borrow, net and turnover totals.
-- `walk_forward.csv`: train / validation / test period metrics.
-- `cost_sensitivity.csv`: performance under higher and lower cost assumptions.
-- `parameter_sensitivity.csv`: performance across a small strategy-parameter grid.
-- `multiple_testing_note.csv`: selected-Sharpe and multiple-testing caution.
-- `factor_exposure_template.csv`: market, sector and style exposure checks to run with real data.
-- `signal_attribution_template.csv`: signal-level attribution questions for each strategy.
-- `exposure_diagnostics.csv`: turnover and implementation diagnostics.
-- `capacity_curve.csv`: simple capital-scaling cost stress.
-- `*_report.md`: short written research report.
-
-The top-level `results/summary.csv` compares the three strategies, and
-`results/interview_readiness_checklist.md` separates what is implemented from what
-requires institutional vendor, futures, liquidity and borrow datasets.
-
-For deeper explanation, see:
-
-- `docs/model_math.md` for the mathematics and intuition behind the models.
-- `docs/results_interpretation.md` for a detailed interpretation of the generated results.
-
-## Skills demonstrated
-
-| Research skill | Evidence |
-|---|---|
-| Time-series / cross-sectional statistics | lagged momentum, rolling OLS, z-scores |
-| Factor models / PCA | market residualization, SVD factor decomposition |
-| Covariance estimation | Ledoit–Wolf shrinkage |
-| Optimization | SciPy SLSQP, box and neutrality constraints |
-| Risk management | gross neutrality, max weights, volatility targeting |
-| Implementation realism | execution lag, turnover, costs, borrow |
-| Research hygiene | no future data in signal-to-return path; synthetic tests, train/validation/test splits |
-| Robustness checks | parameter grids, cost sensitivity, capacity curves, multiple-testing notes |
-| Communication | project framing, attribution, summary metrics, caveats |
-| Engineering | package boundaries, typing, tests, linting, pre-commit, CI |
-
-## Research protocol and caveats
-
-The repository includes a research layer on top of the base
-backtests:
-
-- date-based train / validation / test walk-forward summaries;
-- parameter sensitivity grids;
-- transaction-cost sensitivity grids;
-- selected-Sharpe and multiple-testing caution notes;
-- factor and sector exposure templates;
-- signal attribution templates;
-- capacity curves;
-- performance attribution for gross return, costs, borrow and net return.
-
-The remaining items require institutional or asset-class-specific data that is not
-available from the synthetic test set or public FRED extract:
-
-- delisted securities and historical universe membership;
-- point-in-time fundamentals and sector classifications;
-- corporate actions and total-return adjustments;
-- borrow availability, recalls, hard-to-borrow fees and short-sale constraints;
-- futures contract rolls, margin, collateral yield and exchange-specific calendars;
-- realistic bid-ask spread, liquidity and market-impact estimates.
-
-The current implementation demonstrates the research process and makes the data boundary
-clear enough to replace synthetic inputs with point-in-time vendor data later.
-
-## Data policy
-
-This repository uses three data tiers:
-
-1. **Synthetic data for tests and demos.** This remains the default because it is deterministic, free, fast, and does not require network access.
-2. **FRED data for public macro and market proxy series.** FRED is used where official public historical series are available, especially for macro/trend demonstrations.
-3. **Vendor adapter interface for institutional data.** `quantresearch/adapters.py` defines a `MarketDataProvider` interface and `MarketDataBundle` container for future point-in-time vendor feeds.
-
-The project intentionally does not use Yahoo Finance or `yfinance`. Ideally, Equity factor and statistical-arbitrage research will eventually use a proper point-in-time vendor dataset with delistings, corporate actions, liquidity, sector classifications, and borrow data.
-
-## Real-data extension
-
-Implement a provider adapter that returns a canonical, point-in-time `MarketDataBundle` with adjusted prices plus metadata such as listing dates, delistings, corporate actions, borrow, and liquidity. Keep vendor credentials outside the repository, retain raw snapshots, and version the data manifest. The research modules should not change when the adapter changes.
-
-For public real historical data, run:
+Refresh the public FRED extract when needed:
 
 ```bash
 python scripts/fetch_fred_data.py --output data/raw/fred_market_data.csv
 ```
 
-This downloads macro and market proxy series from FRED. It is useful for trend/macro
-research demonstrations, but it is not a substitute for point-in-time institutional
-equity data with delistings, corporate actions, liquidity, and borrow availability.
+## Package map
+
+- `quantresearch/data.py` cleans prices, creates deterministic test prices and converts
+  the FRED level series into documented macro return proxies.
+- `quantresearch/signals.py` contains cross-sectional standardization, three equity
+  components, rolling residuals and multi-horizon trend.
+- `quantresearch/risk.py` contains Ledoit–Wolf covariance, PCA diagnostics and lagged
+  portfolio-level volatility targeting.
+- `quantresearch/portfolio.py` contains dollar-neutral normalization and a rolling
+  optimizer with risk, turnover, gross and position constraints.
+- `quantresearch/backtest.py` applies configurable execution lag, turnover costs and
+  short-borrow charges.
+- `quantresearch/analytics.py` calculates performance, Newey–West mean statistics,
+  probabilistic Sharpe, deflated Sharpe probability and factor regressions.
+- `quantresearch/projects.py` composes the three strategies.
+- `quantresearch/research.py` runs nested selection, sensitivity, attribution, capacity
+  assumptions, reports and charts.
+- `quantresearch/adapters.py` defines the data boundary for CSV or vendor exports.
+
+## Generated results
+
+Each synthetic strategy folder contains:
+
+- `backtest.csv`: gross return, turnover, explicit costs, borrow and net return;
+- `chronological_summary.csv`: descriptive early, middle and late period metrics;
+- `walk_forward.csv`: selected parameter and test metrics for every historical fold;
+- `walk_forward_returns.csv`: concatenated untouched test-period returns;
+- `parameter_sensitivity.csv` and `cost_sensitivity.csv`;
+- `statistical_diagnostics.csv`: Newey–West, probabilistic Sharpe and deflated Sharpe;
+- `signal_attribution.csv`: independently backtested components;
+- `factor_exposures.csv`: regression coefficients against market and style proxies;
+- `capacity_curve.csv`: turnover, participation and square-root impact assumptions;
+- `performance.png`: gross/net wealth and drawdown;
+- a short written report.
+
+`results/fred-trend/` contains a separate study based on the public macro proxies.
+
+## Data boundaries
+
+The repository uses three explicit paths:
+
+1. **Deterministic fixtures.** Synthetic data exercises every code path in tests and CI.
+2. **Public macro proxies.** FRED supplies official historical levels for a limited trend
+   study. Treasury and credit returns use stated duration approximations.
+3. **Point-in-time provider interface.** A fuller equity study needs historical universe
+   membership, delistings, corporate actions, classifications, liquidity and borrow data.
+
+The public FRED series cannot solve stock-level survivorship bias or futures roll
+construction. I keep those limitations visible rather than filling the gaps with data that
+cannot support the research question.
+
+## What remains outside the repository
+
+A production study still needs:
+
+- point-in-time equity fundamentals and security-master history;
+- delisting returns and corporate actions;
+- security-level spreads, volume and market-impact calibration;
+- borrow availability, recalls and hard-to-borrow fees;
+- futures contracts, rolls, margin, collateral yield and exchange calendars;
+- a frozen research protocol before examining final holdout results.
+
+See [model_math.md](docs/model_math.md) for the equations and
+[results_interpretation.md](docs/results_interpretation.md) for a restrained reading of
+the generated output.

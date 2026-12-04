@@ -1,6 +1,0 @@
-exposure,required_real_data_check,project
-market_beta,Regress strategy returns on broad market returns.,stat-arb
-size,Estimate exposure to small-minus-large or market-cap buckets.,stat-arb
-value,Estimate exposure to value/growth factor returns.,stat-arb
-momentum,Estimate exposure to standard momentum factor returns.,stat-arb
-sector,Aggregate weights by point-in-time sector classification.,stat-arb

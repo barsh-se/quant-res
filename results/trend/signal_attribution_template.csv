@@ -1,3 +1,0 @@
-signal_component,attribution_question
-trend,Attribute PnL to positive and negative time-series trend bets.
-vol_target,Separate directional return from volatility scaling effect.

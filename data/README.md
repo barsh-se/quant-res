@@ -24,9 +24,9 @@ The file contains public historical series downloaded from FRED, including equit
 rates, commodity, FX, and credit-spread proxies. These are useful for macro/trend
 research demonstrations, but they are not a complete institutional trading dataset.
 
-For interview discussion, be explicit:
+Important limits:
 
-- FRED is an official public source.
+- FRED provides official public historical series.
 - Some series are economic or index levels, not directly tradable total-return assets.
 - Equity factor and statistical-arbitrage research still need point-in-time equity data,
   delistings, corporate actions, liquidity, and borrow data from a proper vendor.

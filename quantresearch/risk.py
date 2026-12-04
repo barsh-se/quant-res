@@ -24,6 +24,8 @@ def volatility_scale(
     returns: pd.DataFrame,
     target: float = 0.10,
 ) -> pd.DataFrame:
-    vol = returns.rolling(63).std().mean(axis=1) * np.sqrt(252)
+    lagged_weights = weights.shift(1).fillna(0.0)
+    portfolio_return = (lagged_weights * returns).sum(axis=1)
+    vol = portfolio_return.rolling(63).std() * np.sqrt(252)
     scale = (target / vol.replace(0, np.nan)).clip(0, 2).shift(1).fillna(0)
     return weights.mul(scale, axis=0)
